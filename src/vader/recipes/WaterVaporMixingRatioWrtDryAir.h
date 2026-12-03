@@ -120,12 +120,16 @@ class WaterVaporMixingRatioWrtDryAir_B : public RecipeBase {
 };
 
 // ------------------------------------------------------------------------------------------------
-/*! \brief WaterVaporMixingRatioWrtDryAir_C class defines a recipe for water_vapor_mixing_ratio_wrt
-           _dry_air (humidity mixing ratio)
+/*! \brief WaterVaporMixingRatioWrtDryAir_C class defines a recipe for
+ *         water_vapor_mixing_ratio_wrt_dry_air (r) from
+ *         water_vapor_mixing_ratio_wrt_moist_air (q).
  *
- *  \details This instantiation of RecipeBase produces water_vapor_mixing_ratio_wrt_dry_air (r,
-             humidity mixing ratio) using water_vapor_mixing_ratio_wrt_moist_air (q, specific humidity).
+ *  \details Use this recipe when the model's moist air excludes condensed water. _A and _B
+ *           take ratios wrt moist air and condensed water instead.
  *
+ *           NL r = q / (1 - q)
+ *           TL dr = dq / (1 - q)^2
+ *           AD dq += dr / (1 - q)^2;  dr = 0
  */
 class WaterVaporMixingRatioWrtDryAir_C : public RecipeBase {
  public:
@@ -142,7 +146,11 @@ class WaterVaporMixingRatioWrtDryAir_C : public RecipeBase {
     oops::Variables ingredients() const override;
     size_t productLevels(const atlas::FieldSet &) const override;
     atlas::FunctionSpace productFunctionSpace(const atlas::FieldSet &) const override;
+    bool hasTLAD() const override { return true; }
     void executeNL(atlas::FieldSet &) override;
+    void executeTL(atlas::FieldSet &, const atlas::FieldSet &) override;
+    void executeAD(atlas::FieldSet &, const atlas::FieldSet &) override;
+    oops::Variables trajectoryVars() const override;
 
  private:
     const VaderConfigVars & configVariables_;

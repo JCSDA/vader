@@ -164,6 +164,7 @@ testinput/recipe_inline_MoleFractionOfOzoneInAir_A.yaml
 testinput/recipe_inline_NorthwardWindAt10m_A_topdown.yaml
 testinput/recipe_inline_NorthwardWindAtSurfaceAdjacentLayer_A_topdown.yaml
 testinput/recipe_inline_SaturationVaporPressure_B.yaml
+testinput/recipe_inline_WaterVaporMixingRatioWrtDryAir_C.yaml
 testinput/recipe_inline_OzoneMassMixingRatio_A.yaml
 testinput/recipe_inline_RatioOfWind10mToSurfaceAdjacent_A_calm.yaml
 testinput/recipe_inline_RatioOfWind10mToSurfaceAdjacent_A_calmlowest.yaml
@@ -1123,6 +1124,11 @@ ecbuild_add_test( TARGET  vader_recipe_inline_EffectiveRadiusOfSnowParticle_A
 ecbuild_add_test( TARGET  vader_recipe_inline_SaturationVaporPressure_B
                   COMMAND ${CMAKE_BINARY_DIR}/bin/test_recipe_inline.x
                   ARGS    "testinput/recipe_inline_SaturationVaporPressure_B.yaml"
+                  LIBS    vader )
+
+ecbuild_add_test( TARGET  vader_recipe_inline_WaterVaporMixingRatioWrtDryAir_C
+                  COMMAND ${CMAKE_BINARY_DIR}/bin/test_recipe_inline.x
+                  ARGS    "testinput/recipe_inline_WaterVaporMixingRatioWrtDryAir_C.yaml"
                   LIBS    vader )
 
 ecbuild_add_test( TARGET  vader_recipe_inline_EastwardWindAt10m_A_topdown

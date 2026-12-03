@@ -60,6 +60,12 @@ atlas::FunctionSpace WaterVaporMixingRatioWrtDryAir_C::productFunctionSpace
 {
     return afieldset.field("water_vapor_mixing_ratio_wrt_moist_air").functionspace();
 }
+
+oops::Variables WaterVaporMixingRatioWrtDryAir_C::trajectoryVars() const
+{
+    return WaterVaporMixingRatioWrtDryAir_C::Ingredients;
+}
+
 // -------------------------------------------------------------------------------------------------
 
 void WaterVaporMixingRatioWrtDryAir_C::executeNL(atlas::FieldSet & afieldset)
@@ -78,6 +84,57 @@ void WaterVaporMixingRatioWrtDryAir_C::executeNL(atlas::FieldSet & afieldset)
 
     oops::Log::trace()
           << "leaving WaterVaporMixingRatioWrtDryAir_C::executeNL function"
+          << std::endl;
+}
+
+// -------------------------------------------------------------------------------------------------
+
+void WaterVaporMixingRatioWrtDryAir_C::executeTL(atlas::FieldSet & afieldsetTL,
+                                                 const atlas::FieldSet & afieldsetTraj)
+{
+    oops::Log::trace()
+          << "entering WaterVaporMixingRatioWrtDryAir_C::executeTL function"
+          << std::endl;
+
+    util::for_each_value(
+        [](const double traj_q,
+           const double tl_q,
+           double& tl_mixr) {
+           const double omq = 1. - traj_q;
+           tl_mixr = tl_q / (omq * omq);
+        },
+        afieldsetTraj["water_vapor_mixing_ratio_wrt_moist_air"],
+        afieldsetTL["water_vapor_mixing_ratio_wrt_moist_air"],
+        afieldsetTL["water_vapor_mixing_ratio_wrt_dry_air"]);
+
+    oops::Log::trace()
+          << "leaving WaterVaporMixingRatioWrtDryAir_C::executeTL function"
+          << std::endl;
+}
+
+// -------------------------------------------------------------------------------------------------
+
+void WaterVaporMixingRatioWrtDryAir_C::executeAD(atlas::FieldSet & afieldsetAD,
+                                                 const atlas::FieldSet & afieldsetTraj)
+{
+    oops::Log::trace()
+          << "entering WaterVaporMixingRatioWrtDryAir_C::executeAD function"
+          << std::endl;
+
+    util::for_each_value(
+        [](const double traj_q,
+           double& ad_q,
+           double& ad_mixr) {
+           const double omq = 1. - traj_q;
+           ad_q += ad_mixr / (omq * omq);
+           ad_mixr = 0.;
+        },
+        afieldsetTraj["water_vapor_mixing_ratio_wrt_moist_air"],
+        afieldsetAD["water_vapor_mixing_ratio_wrt_moist_air"],
+        afieldsetAD["water_vapor_mixing_ratio_wrt_dry_air"]);
+
+    oops::Log::trace()
+          << "leaving WaterVaporMixingRatioWrtDryAir_C::executeAD function"
           << std::endl;
 }
 
