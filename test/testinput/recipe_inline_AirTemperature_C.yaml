@@ -1,0 +1,12 @@
+recipe:
+  recipe name: AirTemperature_C
+model data:
+  kappa: 0.2857142857142857
+columns:
+  air_potential_temperature: [300.0, 320.0, 450.0]
+  air_pressure:              [100000.0, 50000.0, 10000.0]
+expected:
+  # T = apt * (p / p_zero)^kappa, p_zero = 1e5, kappa = 2/7
+  # exner = [1.0, 0.820335356007638, 0.517947467923121]
+  air_temperature:           [300.0, 262.507313922444, 233.076360565405]
+nonlinear test tolerance: 1.e-12

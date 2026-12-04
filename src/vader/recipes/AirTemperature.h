@@ -13,6 +13,7 @@
 
 #include "atlas/field/FieldSet.h"
 #include "atlas/functionspace/FunctionSpace.h"
+#include "mo/constants.h"
 #include "oops/util/parameters/Parameter.h"
 #include "oops/util/parameters/RequiredParameter.h"
 #include "vader/RecipeBase.h"
@@ -43,6 +44,11 @@ class AirTemperature_C_Parameters : public RecipeParametersBase {
  public:
   oops::RequiredParameter<std::string> name{
      "recipe name",
+     this};
+
+  oops::Parameter<double> referencePressure{
+     "reference pressure",
+     mo::constants::p_zero,
      this};
 };
 
@@ -118,13 +124,19 @@ class AirTemperature_B : public RecipeBase {
 };
 
 // ------------------------------------------------------------------------------------------------
-/*! \brief AirTemperature_C class defines a recipe for temperature from air pressure and air 
- *         potential temperature.
+/*! \brief AirTemperature_C class defines a recipe for air_temperature from
+ *         air_potential_temperature and air_pressure.
  *
- *  \detail This recipe calculates air temperature by air potential temperature with the Exner 
- *          function (not in ingredients) derived from air pressure, reference surface pressure 
- *          (p_zero), specific gas constant (rd), and specific heat capacity (cp). 
- *          It does not provide TL/AD algorithms.
+ *  \details Unlike AirTemperature_A, which takes the Exner function as an ingredient, this
+ *           recipe computes it from air_pressure. Reads "kappa" (R_d / c_p) from model data.
+ *           The reference pressure p0 (Pa) is the "reference pressure" parameter, default
+ *           mo::constants::p_zero.
+ *           (See https://glossary.ametsoc.org/wiki/Potential_temperature)
+ *
+ *           NL air_temperature (K) = air_potential_temperature (K) * exner,
+ *              with exner = (air_pressure (Pa) / p0)^kappa
+ *           TL dT = exner * dtheta + kappa * T / p * dp
+ *           AD dtheta += exner * dT;  dp += kappa * T / p * dT;  dT = 0
  */
 class AirTemperature_C : public RecipeBase {
  public:
@@ -141,10 +153,15 @@ class AirTemperature_C : public RecipeBase {
     oops::Variables ingredients() const override;
     size_t productLevels(const atlas::FieldSet &) const override;
     atlas::FunctionSpace productFunctionSpace(const atlas::FieldSet &) const override;
+    bool hasTLAD() const override { return true; }
     void executeNL(atlas::FieldSet &) override;
+    void executeTL(atlas::FieldSet &, const atlas::FieldSet &) override;
+    void executeAD(atlas::FieldSet &, const atlas::FieldSet &) override;
+    oops::Variables trajectoryVars() const override;
 
  private:
     const VaderConfigVars & configVariables_;
+    const double p0_;
 };
 
 }  // namespace vader

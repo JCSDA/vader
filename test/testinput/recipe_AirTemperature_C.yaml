@@ -5,4 +5,6 @@ trajectory grid:
   N : 12
 trajectory filename: testdata/gauss_state_F12.nc
 run nonlinear test: false
-run adjoint test: false
+adjoint test tolerance: 1.e-12
+model data:
+  kappa: 0.2857142857142857
