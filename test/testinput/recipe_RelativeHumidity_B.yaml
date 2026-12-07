@@ -1,5 +1,6 @@
 recipe:
   recipe name: RelativeHumidity_B
+  clip relative humidity: true
 trajectory grid:
   type : regular_gaussian
   N : 12

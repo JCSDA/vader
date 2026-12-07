@@ -1,0 +1,13 @@
+recipe:
+  recipe name: SaturationVaporPressure_B
+  use goff-gratch table: true
+trajectory grid:
+  type : regular_gaussian
+  N : 12
+trajectory filename: testdata/gauss_state_F12.nc
+adjoint test tolerance: 1.e-12
+run nonlinear test: false
+# TL disabled: the NL is linearly interpolated from a table every 0.1 K, so the TL is the
+# piecewize-constant slop of the table segment. Perturbations that cross a table node cause
+# O(alpha) residuals.
+run tangent linear test: false

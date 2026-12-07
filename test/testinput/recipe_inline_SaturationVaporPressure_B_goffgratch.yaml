@@ -1,0 +1,10 @@
+recipe:
+  recipe name: SaturationVaporPressure_B
+  use goff-gratch table: true
+columns:
+  air_temperature: [300.0, 273.15, 260.0, 220.0]
+expected:
+  # Goff-Gratch over liquid water at all T, 0.1 K table, linear interpolation. The default
+  # Murphy & Koop gives [3536.807, 611.213, 195.814, 2.653].
+  svp: [3531.52762685181, 610.337383755890, 222.251937242931, 4.39800697433844]
+nonlinear test tolerance: 1.e-12

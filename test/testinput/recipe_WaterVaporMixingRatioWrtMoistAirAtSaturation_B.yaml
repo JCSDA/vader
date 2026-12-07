@@ -1,0 +1,12 @@
+recipe:
+  recipe name: WaterVaporMixingRatioWrtMoistAirAtSaturation_B
+trajectory grid:
+  type : regular_gaussian
+  N : 12
+trajectory filename: testdata/gauss_state_F12.nc
+run nonlinear test: false
+# NL disabled: the reference field in the trajectory file is not computed with this qsat
+# definition (saturation vapor density over moist-air density), so it cannot be reproduced.
+adjoint test tolerance: 1.e-12
+model data:
+  epsilon: 0.62198

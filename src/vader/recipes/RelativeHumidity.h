@@ -80,6 +80,12 @@ class RelativeHumidity_BParameters : public RecipeParametersBase {
   oops::RequiredParameter<std::string> name{
      "recipe name",
      this};
+
+  oops::Parameter<bool> clipRelativeHumidity{
+     "clip relative humidity",
+     "clip relative humidity to [0, 1]; set to false for rh = q / qsat without bounds",
+     true,
+     this};
 };
 
 // ------------------------------------------------------------------------------------------------
@@ -87,11 +93,28 @@ class RelativeHumidity_BParameters : public RecipeParametersBase {
  *
  *  \details This instantiation of RecipeBase produces relative humidity
  *           using modular ingredients. Works with any qsat source.
- *           Formula: rh = q / qsat
+ *           Formula: rh = q / qsat  (rh = 0 where qsat <= 1e-12)
  *           Inputs: water_vapor_mixing_ratio_wrt_moist_air,
  *                   water_vapor_mixing_ratio_wrt_moist_air_assuming_saturation
- *           Output units: fraction (0-1, ESM convention)
+ *           Output units: fraction (ESM convention)
  *           Full TL/AD support
+ *
+ *           Two algorithms, selected with the recipe parameter "clip relative humidity":
+ *
+ *           * Clipped (default, "clip relative humidity: true")
+ *             - NL: rh is clipped to [0, 1], so supersaturation and negative q are removed.
+ *             - TL/AD: drh = dq / qsat - q / qsat^2 * dqsat where 0 <= rh < 1, and zero
+ *               where the clipping is active (rh >= 1 or rh < 0).
+ *             - Trajectory: q, qsat and relative_humidity (rh is needed to know where
+ *               the clipping is active).
+ *
+ *           * Unclipped ("clip relative humidity: false")
+ *             - NL: rh = q / qsat with no bounds, so rh > 1 (supersaturation) and rh < 0
+ *               (negative q) are kept.
+ *             - TL/AD: drh = dq / qsat - q / qsat^2 * dqsat everywhere qsat > 1e-12.
+ *               The qsat increment is kept (not held fixed), so the TL is the exact
+ *               linearization of the NL.
+ *             - Trajectory: q and qsat only.
  */
 class RelativeHumidity_B : public RecipeBase {
  public:
@@ -116,6 +139,7 @@ class RelativeHumidity_B : public RecipeBase {
 
  private:
     const VaderConfigVars & configVariables_;
+    const bool clipRelativeHumidity_;
 };
 
 }  // namespace vader

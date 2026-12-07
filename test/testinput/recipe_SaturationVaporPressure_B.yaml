@@ -1,5 +1,6 @@
 recipe:
   recipe name: SaturationVaporPressure_B
+  use goff-gratch table: false
 trajectory grid:
   type : regular_gaussian
   N : 12

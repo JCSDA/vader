@@ -1,0 +1,15 @@
+recipe:
+  recipe name: RelativeHumidity_B
+  clip relative humidity: false
+trajectory grid:
+  type : regular_gaussian
+  N : 12
+trajectory filename: testdata/gauss_state_F12.nc
+adjoint test tolerance: 1.e-12
+run nonlinear test: false
+# TL disabled: the qsat (water_vapor_mixing_ratio_wrt_moist_air_assuming_saturation) ingredient in
+# the test file is 0 at some top-level points, where the NL guard (rh = 0) makes rh discontinuous
+# in qsat, so the Taylor test cannot converge. Elsewhere the TL is the exact derivative of rh = q / qsat.
+run tangent linear test: false
+model data:
+  epsilon: 0.62198

@@ -1,5 +1,6 @@
 recipe:
   recipe name: SaturationVaporPressure_B
+  use goff-gratch table: false
 columns:
   # Levels 0-1 use the liquid branch (T >= 273.15 K), levels 2-3 the ice branch
   air_temperature: [300.0, 273.15, 260.0, 220.0]

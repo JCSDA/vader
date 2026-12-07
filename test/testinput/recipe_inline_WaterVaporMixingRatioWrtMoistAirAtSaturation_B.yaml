@@ -1,0 +1,13 @@
+recipe:
+  recipe name: WaterVaporMixingRatioWrtMoistAirAtSaturation_B
+columns:
+  # svp from the Goff-Gratch table at T = [300, 273.15, 260, 220] K; last level has q = 0
+  svp: [3531.52762685181, 610.337383755890, 222.251937242931, 4.39800697433844]
+  air_pressure: [100000.0, 85000.0, 50000.0, 20000.0]
+  water_vapor_mixing_ratio_wrt_moist_air: [0.015, 0.004, 0.001, 0.0]
+expected:
+  # saturation vapor density over moist-air density: qsat = esl * svp * (1 + zvir * q) / p
+  water_vapor_mixing_ratio_wrt_moist_air_assuming_saturation: [0.0221656437445183, 0.00447694735176139, 0.0027664055120735, 0.000136773618894951]
+nonlinear test tolerance: 1.e-12
+model data:
+  epsilon: 0.62198

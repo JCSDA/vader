@@ -196,6 +196,7 @@ vader/recipes/RelativeHumidityAt2m_A.cc
 vader/recipes/SaturationSpecificHumidity.h
 vader/recipes/SaturationSpecificHumidity_A.cc
 vader/recipes/SaturationSpecificHumidity_B.cc
+vader/recipes/WaterVaporMixingRatioWrtMoistAirAtSaturation_B.cc
 vader/recipes/SaturationVaporPressure.h
 vader/recipes/SaturationVaporPressure_A.cc
 vader/recipes/SaturationVaporPressure_B.cc

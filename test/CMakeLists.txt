@@ -75,11 +75,14 @@ testinput/recipe_RainWater_A.yaml
 testinput/recipe_RatioOfWind10mToSurfaceAdjacent_A.yaml
 testinput/recipe_RelativeHumidity_A.yaml
 testinput/recipe_RelativeHumidity_B.yaml
+testinput/recipe_RelativeHumidity_B_unclipped.yaml
 testinput/recipe_RelativeHumidityAt2M_A.yaml
 testinput/recipe_SaturationSpecificHumidity_A.yaml
 testinput/recipe_SaturationSpecificHumidity_B.yaml
+testinput/recipe_WaterVaporMixingRatioWrtMoistAirAtSaturation_B.yaml
 testinput/recipe_SaturationVaporPressure_A.yaml
 testinput/recipe_SaturationVaporPressure_B.yaml
+testinput/recipe_SaturationVaporPressure_B_goffgratch.yaml
 testinput/recipe_SkinTemperatureAtSurface_A.yaml
 testinput/recipe_SkinTemperatureAtSurfaceWhereIce_A.yaml
 testinput/recipe_SkinTemperatureAtSurfaceWhereLand_A.yaml
@@ -165,6 +168,9 @@ testinput/recipe_inline_MoleFractionOfOzoneInAir_A.yaml
 testinput/recipe_inline_NorthwardWindAt10m_A_topdown.yaml
 testinput/recipe_inline_NorthwardWindAtSurfaceAdjacentLayer_A_topdown.yaml
 testinput/recipe_inline_SaturationVaporPressure_B.yaml
+testinput/recipe_inline_SaturationVaporPressure_B_goffgratch.yaml
+testinput/recipe_inline_RelativeHumidity_B_unclipped.yaml
+testinput/recipe_inline_WaterVaporMixingRatioWrtMoistAirAtSaturation_B.yaml
 testinput/recipe_inline_WaterVaporMixingRatioWrtDryAir_C.yaml
 testinput/recipe_inline_OzoneMassMixingRatio_A.yaml
 testinput/recipe_inline_RatioOfWind10mToSurfaceAdjacent_A_calm.yaml
@@ -681,6 +687,11 @@ ecbuild_add_test( TARGET  vader_recipe_RelativeHumidity_B
                   ARGS    "testinput/recipe_RelativeHumidity_B.yaml"
                   LIBS    vader )
 
+ecbuild_add_test( TARGET  vader_recipe_RelativeHumidity_B_unclipped
+                  COMMAND ${CMAKE_BINARY_DIR}/bin/test_recipe.x
+                  ARGS    "testinput/recipe_RelativeHumidity_B_unclipped.yaml"
+                  LIBS    vader )
+
 ecbuild_add_test( TARGET  vader_recipe_RelativeHumidityAt2M_A
                   COMMAND ${CMAKE_BINARY_DIR}/bin/test_recipe.x
                   ARGS    "testinput/recipe_RelativeHumidityAt2M_A.yaml"
@@ -694,6 +705,11 @@ ecbuild_add_test( TARGET  vader_recipe_SaturationSpecificHumidity_A
 ecbuild_add_test( TARGET  vader_recipe_SaturationSpecificHumidity_B
                   COMMAND ${CMAKE_BINARY_DIR}/bin/test_recipe.x
                   ARGS    "testinput/recipe_SaturationSpecificHumidity_B.yaml"
+                  LIBS    vader )
+
+ecbuild_add_test( TARGET  vader_recipe_WaterVaporMixingRatioWrtMoistAirAtSaturation_B
+                  COMMAND ${CMAKE_BINARY_DIR}/bin/test_recipe.x
+                  ARGS    "testinput/recipe_WaterVaporMixingRatioWrtMoistAirAtSaturation_B.yaml"
                   LIBS    vader )
 
 ecbuild_add_test( TARGET  vader_recipe_SaturationVaporPressure_A
@@ -723,6 +739,11 @@ endif( gsw_FOUND )
 ecbuild_add_test( TARGET  vader_recipe_SaturationVaporPressure_B
                   COMMAND ${CMAKE_BINARY_DIR}/bin/test_recipe.x
                   ARGS    "testinput/recipe_SaturationVaporPressure_B.yaml"
+                  LIBS    vader )
+
+ecbuild_add_test( TARGET  vader_recipe_SaturationVaporPressure_B_goffgratch
+                  COMMAND ${CMAKE_BINARY_DIR}/bin/test_recipe.x
+                  ARGS    "testinput/recipe_SaturationVaporPressure_B_goffgratch.yaml"
                   LIBS    vader )
 
 ecbuild_add_test( TARGET  vader_recipe_SkinTemperatureAtSurface_A
@@ -1132,6 +1153,20 @@ ecbuild_add_test( TARGET  vader_recipe_inline_SaturationVaporPressure_B
                   ARGS    "testinput/recipe_inline_SaturationVaporPressure_B.yaml"
                   LIBS    vader )
 
+ecbuild_add_test( TARGET  vader_recipe_inline_SaturationVaporPressure_B_goffgratch
+                  COMMAND ${CMAKE_BINARY_DIR}/bin/test_recipe_inline.x
+                  ARGS    "testinput/recipe_inline_SaturationVaporPressure_B_goffgratch.yaml"
+                  LIBS    vader )
+
+ecbuild_add_test( TARGET  vader_recipe_inline_RelativeHumidity_B_unclipped
+                  COMMAND ${CMAKE_BINARY_DIR}/bin/test_recipe_inline.x
+                  ARGS    "testinput/recipe_inline_RelativeHumidity_B_unclipped.yaml"
+                  LIBS    vader )
+
+ecbuild_add_test( TARGET  vader_recipe_inline_WaterVaporMixingRatioWrtMoistAirAtSaturation_B
+                  COMMAND ${CMAKE_BINARY_DIR}/bin/test_recipe_inline.x
+                  ARGS    "testinput/recipe_inline_WaterVaporMixingRatioWrtMoistAirAtSaturation_B.yaml"
+                  LIBS    vader )
 ecbuild_add_test( TARGET  vader_recipe_inline_WaterVaporMixingRatioWrtDryAir_C
                   COMMAND ${CMAKE_BINARY_DIR}/bin/test_recipe_inline.x
                   ARGS    "testinput/recipe_inline_WaterVaporMixingRatioWrtDryAir_C.yaml"
