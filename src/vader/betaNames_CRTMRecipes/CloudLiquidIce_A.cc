@@ -240,10 +240,9 @@ void CloudLiquidIce_A::executeAD(atlas::FieldSet & afieldsetAD,
                 pressure_ad_col(jl) += RH_crit_slope / P_surf * RH_crit_ad;
                 ps_ad_col(0) += -RH_crit_slope * P/(P_surf*P_surf) * RH_crit_ad;
                 temp_ad_col(jl) += -1.0/(T_freeze - T_cold) * temp_factor_ad;
-
-                ice_ad_col(jl) = 0.0;
               }
             }
+            ice_ad_col(jl) = 0.0;
           }
       },
       afieldsetTraj.field("air_temperature"),

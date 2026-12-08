@@ -200,9 +200,8 @@ void CloudLiquidWater_A::executeAD(atlas::FieldSet & afieldsetAD,
               const double p_ratio_ad = RH_crit_slope * RH_crit_ad;
               pressure_ad_col(jl) += p_ratio_ad / P_surf;
               ps_ad_col(0)        += -P / (P_surf * P_surf) * p_ratio_ad;
-
-              clw_ad_col(jl) = 0.0;
             }
+            clw_ad_col(jl) = 0.0;
           }
       },
       afieldsetTraj.field("air_temperature"),

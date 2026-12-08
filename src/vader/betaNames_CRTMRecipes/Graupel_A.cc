@@ -224,10 +224,9 @@ void Graupel_A::executeAD(atlas::FieldSet & afieldsetAD,
                 pressure_ad_col(jl) += p_ratio_ad / P_surf;
                 ps_ad_col(0)        += -P / (P_surf * P_surf) * p_ratio_ad;
                 temp_ad_col(jl) += (T <= T_optimal ? 1.0 : -1.0) / 10.0 * tf_ad;
-
-                graupel_ad_col(jl) = 0.0;
               }
             }
+            graupel_ad_col(jl) = 0.0;
           }
       },
       afieldsetTraj.field("air_temperature"),

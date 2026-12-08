@@ -255,7 +255,7 @@ void SeaWaterTemperature_B::executeAD(atlas::FieldSet & afieldsetAD,
     int nlevels = ad_potential_temp.levels();
 
     util::for_each_column(
-        [&](const auto ad_insitu_temp_col,
+        [&](auto ad_insitu_temp_col,
             const auto jacT_col,
             const auto jacS_col,
             auto ad_potential_temp_col,
@@ -266,6 +266,7 @@ void SeaWaterTemperature_B::executeAD(atlas::FieldSet & afieldsetAD,
                                               jacT_col(level) * ad_insitu_temp_col(level);
               ad_salinity_col(level) = ad_salinity_col(level) +
                                               jacS_col(level) * ad_insitu_temp_col(level);
+              ad_insitu_temp_col(level) = 0.0;
             }
             },
         ad_insitu_temperature,

@@ -220,10 +220,9 @@ void SnowWater_A::executeAD(atlas::FieldSet & afieldsetAD,
                 pressure_ad_col(jl) += p_ratio_ad / P_surf;
                 ps_ad_col(0)        += -P / (P_surf * P_surf) * p_ratio_ad;
                 temp_ad_col(jl) += -1.0 / 40.0 * tf_ad;
-
-                snow_ad_col(jl) = 0.0;
               }
             }
+            snow_ad_col(jl) = 0.0;
           }
       },
       afieldsetTraj.field("air_temperature"),
