@@ -103,11 +103,15 @@ class AirPressureAtInterface_CParameters : public RecipeParametersBase {
 };
 
 
-/*! \brief AirPressureAtInterface_C class defines a recipe for pressure levels at MPAS layer interfaces.
+/*! \brief AirPressureAtInterface_C class defines a recipe for air_pressure_levels from
+ *         air_pressure, air_pressure_at_surface and geometric_height_of_layer_interfaces.
  *
- *  \details This recipe interpolate the pressure from MPAS layer mid-points
- *   (height coordinate) to produce the pressure at the layer interfcaces. It does not
- *   provide TL/AD algorithms.
+ *  \details For models with a height-based vertical coordinate. The bottom
+ *           interface takes the surface pressure. log(p) is interpolated linearly in height
+ *           between the middles of the two layers next to each interior interface, and is
+ *           extrapolated from the two top layers to the top interface. The middle of a layer is
+ *           taken halfway between its interfaces. Reads "levels_are_top_down" from model data.
+ *           It does not provide TL/AD algorithms.
  */
 class AirPressureAtInterface_C : public RecipeBase
 {

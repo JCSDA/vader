@@ -9,7 +9,6 @@ testinput/recipe_AirPressure_A_bottomup.yaml
 testinput/recipe_AirPressure_B.yaml
 testinput/recipe_AirPressureAtInterface_A.yaml
 testinput/recipe_AirPressureAtInterface_B.yaml
-testinput/recipe_AirPressureAtInterface_C.yaml
 testinput/recipe_AirPressureAtInterface_D.yaml
 testinput/recipe_AirPressureExtendedUpByOne_A.yaml
 testinput/recipe_AirPressureThickness_A.yaml
@@ -112,6 +111,8 @@ testinput/recipe_WindSpeedAtSurfaceAdjacentLayer_A.yaml
 testinput/recipe_inline_AirPotentialTemperature_A.yaml
 testinput/recipe_inline_AirPotentialTemperature_B.yaml
 testinput/recipe_inline_AirPressureAtInterface_A.yaml
+testinput/recipe_inline_AirPressureAtInterface_C.yaml
+testinput/recipe_inline_AirPressureAtInterface_C_bottomup.yaml
 testinput/recipe_inline_AirTemperature_A.yaml
 testinput/recipe_inline_AirTemperature_B.yaml
 testinput/recipe_inline_AirTemperature_C.yaml
@@ -355,11 +356,6 @@ ecbuild_add_test( TARGET  vader_recipe_AirPressureAtInterface_A
 ecbuild_add_test( TARGET  vader_recipe_AirPressureAtInterface_B
                   COMMAND ${CMAKE_BINARY_DIR}/bin/test_recipe.x
                   ARGS    "testinput/recipe_AirPressureAtInterface_B.yaml"
-                  LIBS    vader )
-
-ecbuild_add_test( TARGET  vader_recipe_AirPressureAtInterface_C
-                  COMMAND ${CMAKE_BINARY_DIR}/bin/test_recipe.x
-                  ARGS    "testinput/recipe_AirPressureAtInterface_C.yaml"
                   LIBS    vader )
 
 ecbuild_add_test( TARGET  vader_recipe_AirPressureAtInterface_D
@@ -885,6 +881,16 @@ ecbuild_add_test( TARGET  vader_recipe_inline_AirPotentialTemperature_B
 ecbuild_add_test( TARGET  vader_recipe_inline_AirPressureAtInterface_A
                   COMMAND ${CMAKE_BINARY_DIR}/bin/test_recipe_inline.x
                   ARGS    "testinput/recipe_inline_AirPressureAtInterface_A.yaml"
+                  LIBS    vader )
+
+ecbuild_add_test( TARGET  vader_recipe_inline_AirPressureAtInterface_C
+                  COMMAND ${CMAKE_BINARY_DIR}/bin/test_recipe_inline.x
+                  ARGS    "testinput/recipe_inline_AirPressureAtInterface_C.yaml"
+                  LIBS    vader )
+
+ecbuild_add_test( TARGET  vader_recipe_inline_AirPressureAtInterface_C_bottomup
+                  COMMAND ${CMAKE_BINARY_DIR}/bin/test_recipe_inline.x
+                  ARGS    "testinput/recipe_inline_AirPressureAtInterface_C_bottomup.yaml"
                   LIBS    vader )
 
 ecbuild_add_test( TARGET  vader_recipe_inline_AirTemperature_A

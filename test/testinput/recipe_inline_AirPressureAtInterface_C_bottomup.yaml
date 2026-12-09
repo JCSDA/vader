@@ -1,0 +1,13 @@
+recipe:
+  recipe name: AirPressureAtInterface_C
+model data:
+  levels_are_top_down: false
+# The column of recipe_inline_AirPressureAtInterface_C.yaml stored bottom-up: interface 0 is the
+# surface and interface 3 is the model top. The expected values are the same, in reverse order.
+columns:
+  air_pressure:                          [95000.0, 82000.0, 65000.0]
+  air_pressure_at_surface:               [101000.0]
+  geometric_height_of_layer_interfaces:  [0.0, 1200.0, 3000.0, 5000.0]
+expected:
+  air_pressure_levels: [101000.0, 89569.40806776605, 73454.5801443191, 57518.537192629505]
+nonlinear test tolerance: 1.e-12
