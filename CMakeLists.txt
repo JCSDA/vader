@@ -10,7 +10,7 @@
 
 cmake_minimum_required( VERSION 3.23 )
 
-project( vader VERSION 1.10.0 LANGUAGES CXX Fortran )
+project( vader VERSION 1.11.0 LANGUAGES CXX Fortran )
 
 ## Ecbuild integration
 find_package( ecbuild QUIET )
@@ -34,7 +34,7 @@ find_package( Boost 1.64.0 REQUIRED )
 # Required
 find_package( jedicmake QUIET )  # Prefer find modules from jedi-cmake
 find_package( MPI REQUIRED COMPONENTS C Fortran )
-find_package( oops 1.13.0 REQUIRED )
+find_package( oops 1.14.0 REQUIRED )
 find_package( NetCDF REQUIRED COMPONENTS C Fortran )
 if(OPENMP)
   find_package( OpenMP REQUIRED COMPONENTS CXX )
@@ -57,7 +57,7 @@ endif()
 
 if( BUILD_TESTING )
   # Test data
-  find_package( jedi-model-data 1.0.0 QUIET )
+  find_package( jedi-model-data 1.1.0 QUIET )
 
   # If test data repo found build the tests
   if( jedi-model-data_FOUND )
