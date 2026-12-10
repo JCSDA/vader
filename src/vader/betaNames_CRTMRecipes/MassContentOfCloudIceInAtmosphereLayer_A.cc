@@ -5,6 +5,7 @@
  * which can be obtained at http://www.apache.org/licenses/LICENSE-2.0.
  */
 
+#include <algorithm>
 #include <cmath>
 #include <iostream>
 #include <vector>
@@ -32,7 +33,8 @@ static RecipeMaker<MassContentOfCloudIceInAtmosphereLayer_A>
 
 MassContentOfCloudIceInAtmosphereLayer_A::MassContentOfCloudIceInAtmosphereLayer_A(
     const Parameters_ & params, const VaderConfigVars & configVariables):
-    configVariables_{configVariables} {
+    configVariables_{configVariables},
+    minimum_{params.minimum} {
   oops::Log::trace() << "MassContentOfCloudIceInAtmosphereLayer_A::"
                      << "MassContentOfCloudIceInAtmosphereLayer_A" << std::endl;
 }
@@ -70,12 +72,13 @@ void MassContentOfCloudIceInAtmosphereLayer_A::executeNL(atlas::FieldSet & afiel
                      << std::endl;
 
   const double g = configVariables_.getDouble("standard_gravitational_acceleration");
+  const double minimum = minimum_;
 
   util::for_each_value(
       [=](const double ice_mr,
           const double delta_p,
           double& ice_wp) {
-          ice_wp = ice_mr * delta_p / g;
+          ice_wp = std::max(ice_mr * delta_p / g, minimum);
       },
       afieldset.field("cloud_liquid_ice"),
       afieldset.field("air_pressure_thickness"),
@@ -95,13 +98,17 @@ void MassContentOfCloudIceInAtmosphereLayer_A::executeTL(atlas::FieldSet & afiel
   const double g = configVariables_.getDouble("standard_gravitational_acceleration");
 
   util::for_each_value(
-      [=](const double delta_p,
+      [=](const double ice_mr,
+          const double delta_p,
           const double ice_mr_tl,
+          const double delta_p_tl,
           double& ice_wp_tl) {
-          ice_wp_tl = ice_mr_tl * delta_p / g;
+          ice_wp_tl = ice_mr_tl * delta_p / g + ice_mr * delta_p_tl / g;
       },
+      afieldsetTraj.field("cloud_liquid_ice"),
       afieldsetTraj.field("air_pressure_thickness"),
       afieldsetTL.field("cloud_liquid_ice"),
+      afieldsetTL.field("air_pressure_thickness"),
       afieldsetTL.field("mass_content_of_cloud_ice_in_atmosphere_layer"));
 
   oops::Log::trace() << "MassContentOfCloudIceInAtmosphereLayer_A::executeTL done"
@@ -118,14 +125,19 @@ void MassContentOfCloudIceInAtmosphereLayer_A::executeAD(atlas::FieldSet & afiel
   const double g = configVariables_.getDouble("standard_gravitational_acceleration");
 
   util::for_each_value(
-      [=](const double delta_p,
+      [=](const double ice_mr,
+          const double delta_p,
           double& ice_mr_ad,
+          double& delta_p_ad,
           double& ice_wp_ad) {
           ice_mr_ad += ice_wp_ad * delta_p / g;
+          delta_p_ad += ice_mr * ice_wp_ad / g;
           ice_wp_ad = 0.0;
       },
+      afieldsetTraj.field("cloud_liquid_ice"),
       afieldsetTraj.field("air_pressure_thickness"),
       afieldsetAD.field("cloud_liquid_ice"),
+      afieldsetAD.field("air_pressure_thickness"),
       afieldsetAD.field("mass_content_of_cloud_ice_in_atmosphere_layer"));
 
   oops::Log::trace() << "MassContentOfCloudIceInAtmosphereLayer_A::executeAD done"

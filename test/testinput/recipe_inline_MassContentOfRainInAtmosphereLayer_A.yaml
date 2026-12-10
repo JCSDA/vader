@@ -1,0 +1,12 @@
+recipe:
+  recipe name: MassContentOfRainInAtmosphereLayer_A
+  minimum mass content: 1.e-3
+model data:
+  standard_gravitational_acceleration: 9.80665
+columns:
+  rain_water:             [2.0e-4, 5.0e-6, 0.0, -1.0e-6]
+  air_pressure_thickness: [1000.0, 1000.0, 1000.0, 1000.0]
+expected:
+  # max(q * dp / g, 1e-3): only the first level is above the floor
+  mass_content_of_rain_in_atmosphere_layer: [0.020394324259558567, 1.e-3, 1.e-3, 1.e-3]
+nonlinear test tolerance: 1.e-12

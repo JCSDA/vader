@@ -119,6 +119,7 @@ testinput/recipe_inline_AirTemperature_C.yaml
 testinput/recipe_inline_DryAirDensity_A.yaml
 testinput/recipe_inline_MassContentOfCloudLiquidWaterInAtmosphereLayer_B.yaml
 testinput/recipe_inline_MassContentOfCloudIceInAtmosphereLayer_B.yaml
+testinput/recipe_inline_MassContentOfRainInAtmosphereLayer_A.yaml
 testinput/recipe_inline_EffectiveRadiusOfCloudLiquidWaterParticle_B.yaml
 testinput/recipe_inline_EffectiveRadiusOfCloudIceParticle_B.yaml
 testinput/recipe_inline_EffectiveRadiusOfCloudIceParticle_A.yaml
@@ -1112,6 +1113,11 @@ ecbuild_add_test( TARGET  vader_recipe_inline_MassContentOfCloudLiquidWaterInAtm
 ecbuild_add_test( TARGET  vader_recipe_inline_MassContentOfCloudIceInAtmosphereLayer_B
                   COMMAND ${CMAKE_BINARY_DIR}/bin/test_recipe_inline.x
                   ARGS    "testinput/recipe_inline_MassContentOfCloudIceInAtmosphereLayer_B.yaml"
+                  LIBS    vader )
+
+ecbuild_add_test( TARGET  vader_recipe_inline_MassContentOfRainInAtmosphereLayer_A
+                  COMMAND ${CMAKE_BINARY_DIR}/bin/test_recipe_inline.x
+                  ARGS    "testinput/recipe_inline_MassContentOfRainInAtmosphereLayer_A.yaml"
                   LIBS    vader )
 
 ecbuild_add_test( TARGET  vader_recipe_inline_EffectiveRadiusOfCloudLiquidWaterParticle_B

@@ -7,6 +7,7 @@
 
 #pragma once
 
+#include <limits>
 #include <string>
 #include <vector>
 
@@ -27,6 +28,12 @@ class MassContentOfCloudLiquidWaterInAtmosphereLayer_AParameters : public Recipe
 
  public:
   oops::RequiredParameter<std::string> name{"recipe name", this};
+  oops::Parameter<double> minimum{
+     "minimum mass content",
+     "Floor on the NL product (kg m-2), e.g. to keep it positive for CRTM. Not applied "
+     "in the TL/AD. The default, -infinity, means no floor.",
+     -std::numeric_limits<double>::infinity(),
+     this};
 };
 
 /*! \brief The class 'MassContentOfCloudLiquidWaterInAtmosphereLayer_A' defines a recipe for
@@ -36,6 +43,9 @@ class MassContentOfCloudLiquidWaterInAtmosphereLayer_AParameters : public Recipe
  *           from mixing ratio via geometric conversion.
  *           Inputs: cloud_liquid_water (mixing ratio), air_pressure_thickness
  *           Output units: kg m-2
+ *           With the recipe parameter "minimum mass content" (kg m-2), the
+ *           NL floors the product at it, e.g. to keep it positive for CRTM.
+ *           The TL/AD are those of the unfloored q * dp / g.
  */
 class MassContentOfCloudLiquidWaterInAtmosphereLayer_A : public RecipeBase
 {
@@ -61,6 +71,8 @@ class MassContentOfCloudLiquidWaterInAtmosphereLayer_A : public RecipeBase
 
  private:
     const VaderConfigVars & configVariables_;
+    // Floor on the NL product
+    double minimum_;
 };
 
 // -------------------------------------------------------------------------------------------------

@@ -5,6 +5,7 @@
  * which can be obtained at http://www.apache.org/licenses/LICENSE-2.0.
  */
 
+#include <algorithm>
 #include <cmath>
 #include <iostream>
 #include <vector>
@@ -32,7 +33,8 @@ static RecipeMaker<MassContentOfRainInAtmosphereLayer_A>
 
 MassContentOfRainInAtmosphereLayer_A::MassContentOfRainInAtmosphereLayer_A(
     const Parameters_ & params, const VaderConfigVars & configVariables):
-    configVariables_{configVariables} {
+    configVariables_{configVariables},
+    minimum_{params.minimum} {
   oops::Log::trace() << "MassContentOfRainInAtmosphereLayer_A::"
                      << "MassContentOfRainInAtmosphereLayer_A" << std::endl;
 }
@@ -69,12 +71,13 @@ void MassContentOfRainInAtmosphereLayer_A::executeNL(atlas::FieldSet & afieldset
                      << std::endl;
 
   const double g = configVariables_.getDouble("standard_gravitational_acceleration");
+  const double minimum = minimum_;
 
   util::for_each_value(
       [=](const double rain_mr,
           const double delta_p,
           double& rain_wp) {
-          rain_wp = rain_mr * delta_p / g;
+          rain_wp = std::max(rain_mr * delta_p / g, minimum);
       },
       afieldset.field("rain_water"),
       afieldset.field("air_pressure_thickness"),
@@ -94,13 +97,17 @@ void MassContentOfRainInAtmosphereLayer_A::executeTL(atlas::FieldSet & afieldset
   const double g = configVariables_.getDouble("standard_gravitational_acceleration");
 
   util::for_each_value(
-      [=](const double delta_p,
+      [=](const double rain_mr,
+          const double delta_p,
           const double rain_mr_tl,
+          const double delta_p_tl,
           double& rain_wp_tl) {
-          rain_wp_tl = rain_mr_tl * delta_p / g;
+          rain_wp_tl = rain_mr_tl * delta_p / g + rain_mr * delta_p_tl / g;
       },
+      afieldsetTraj.field("rain_water"),
       afieldsetTraj.field("air_pressure_thickness"),
       afieldsetTL.field("rain_water"),
+      afieldsetTL.field("air_pressure_thickness"),
       afieldsetTL.field("mass_content_of_rain_in_atmosphere_layer"));
 
   oops::Log::trace() << "MassContentOfRainInAtmosphereLayer_A::executeTL done" << std::endl;
@@ -116,14 +123,19 @@ void MassContentOfRainInAtmosphereLayer_A::executeAD(atlas::FieldSet & afieldset
   const double g = configVariables_.getDouble("standard_gravitational_acceleration");
 
   util::for_each_value(
-      [=](const double delta_p,
+      [=](const double rain_mr,
+          const double delta_p,
           double& rain_mr_ad,
+          double& delta_p_ad,
           double& rain_wp_ad) {
           rain_mr_ad += rain_wp_ad * delta_p / g;
+          delta_p_ad += rain_mr * rain_wp_ad / g;
           rain_wp_ad = 0.0;
       },
+      afieldsetTraj.field("rain_water"),
       afieldsetTraj.field("air_pressure_thickness"),
       afieldsetAD.field("rain_water"),
+      afieldsetAD.field("air_pressure_thickness"),
       afieldsetAD.field("mass_content_of_rain_in_atmosphere_layer"));
 
   oops::Log::trace() << "MassContentOfRainInAtmosphereLayer_A::executeAD done" << std::endl;
