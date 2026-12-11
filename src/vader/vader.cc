@@ -526,13 +526,6 @@ bool Vader::planVariable(oops::Variables & ingredientVars,
                     "' since it does not have NL method implemented." << std::endl;
                 continue;
             }
-            // Check that this recipe is not already in the plan to prevent
-            // infinite recursion.
-            for (const auto & planRecipe : plan) {
-                if (planRecipe.second->name() == recipe->name()) {
-                    break;
-                }
-            }
             oops::Log::debug() << "Checking to see if we have ingredients for recipe: " <<
                 recipe->name() << std::endl;
             const PlanningState stateBeforeRecipe(plan, trajPlan, neededVars, ingredientVars,
@@ -542,6 +535,7 @@ bool Vader::planVariable(oops::Variables & ingredientVars,
                 if (ingredient == targetVariable) {
                     oops::Log::error() << "Error: Ingredient list for " <<
                         recipe->name() << " contains the target." << std::endl;
+                    haveIngredient = false;
                     break;
                 }
                 haveIngredient = ingredientVars.has(ingredient);

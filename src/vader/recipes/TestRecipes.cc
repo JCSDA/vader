@@ -25,6 +25,7 @@ const char Test_VarB_from_A::Name[] = "Test_VarB_from_A";
 const char Test_VarC_from_F::Name[] = "Test_VarC_from_F";
 const char Test_VarC_from_D_E::Name[] = "Test_VarC_from_D_E";
 const char Test_VarE_from_F::Name[] = "Test_VarE_from_F";
+const char Test_VarA_from_B_A::Name[] = "Test_VarA_from_B_A";
 
 // Register the makers
 static RecipeMaker<Test_VarA_from_B> makerTestVarA_A_(Test_VarA_from_B::Name);
@@ -36,6 +37,7 @@ static RecipeMaker<Test_VarB_from_A> makerTestVarB_B_(Test_VarB_from_A::Name);
 static RecipeMaker<Test_VarC_from_F> makerTestVarC_A_(Test_VarC_from_F::Name);
 static RecipeMaker<Test_VarC_from_D_E> makerTestVarC_B_(Test_VarC_from_D_E::Name);
 static RecipeMaker<Test_VarE_from_F> makerTestVarE_A_(Test_VarE_from_F::Name);
+static RecipeMaker<Test_VarA_from_B_A> makerTestVarA_E_(Test_VarA_from_B_A::Name);
 
 Test_VarA_from_B::Test_VarA_from_B(const Parameters_ & params,
                                    const VaderConfigVars & configVariables)
@@ -82,6 +84,11 @@ Test_VarE_from_F::Test_VarE_from_F(const Parameters_ & params,
 {
     oops::Log::trace() << "Test_VarE_from_F::Test_VarE_from_F(params)" << std::endl;
 }
+Test_VarA_from_B_A::Test_VarA_from_B_A(const Parameters_ & params,
+                                       const VaderConfigVars & configVariables)
+{
+    oops::Log::trace() << "Test_VarA_from_B_A::Test_VarA_from_B_A(params)" << std::endl;
+}
 
 
 std::string Test_VarA_from_B::name() const
@@ -120,11 +127,22 @@ std::string Test_VarE_from_F::name() const
 {
     return Test_VarE_from_F::Name;
 }
+std::string Test_VarA_from_B_A::name() const
+{
+    return Test_VarA_from_B_A::Name;
+}
 // -------------------------------------------------------------------------------------------------
 
 void Test_VarA_from_B::executeNL(atlas::FieldSet & afieldset)
 {
     oops::Log::trace() << "entering/leaving empty Test_VarA_from_B::executeNL function"
+        << std::endl;
+}
+// -------------------------------------------------------------------------------------------------
+
+void Test_VarA_from_B_A::executeNL(atlas::FieldSet & afieldset)
+{
+    oops::Log::trace() << "entering/leaving empty Test_VarA_from_B_A::executeNL function"
         << std::endl;
 }
 // -------------------------------------------------------------------------------------------------

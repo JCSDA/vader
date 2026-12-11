@@ -66,6 +66,36 @@ class Test_VarA_from_B : public RecipeBase {
 };
 
 // ------------------------------------------------------------------------------------------------
+/*! \brief Test_VarA_from_B_A class defines an invalid recipe for TestVarA
+ *
+ *  \details This instantiation of RecipeBase produces TestVarA using TestVarB and TestVarA
+ *           (its own product) as ingredients. Vader should never put it in a plan, even though
+ *           its first ingredient is available. Non-linear recipe only.
+ */
+class Test_VarA_from_B_A : public RecipeBase {
+ public:
+    static const char Name[];
+
+    typedef TestRecipeParameters Parameters_;
+
+    Test_VarA_from_B_A(const Parameters_ &, const VaderConfigVars &);
+
+    // Recipe base class overrides
+    std::string name() const override;
+    oops::Variable product() const override {return oops::Variable{"TestVarA"};}
+    oops::Variables ingredients() const override {
+      return oops::Variables{std::vector<std::string>{"TestVarB", "TestVarA"}};
+    }
+    size_t productLevels(const atlas::FieldSet &) const override {return 1;}
+    atlas::FunctionSpace productFunctionSpace(const atlas::FieldSet &) const override
+                                {return atlas::functionspace::PointCloud({
+                                    atlas::PointXY(0.0, 0.0)});}
+    void executeNL(atlas::FieldSet &) override;
+
+ private:
+};
+
+// ------------------------------------------------------------------------------------------------
 /*! \brief Test_VarA_from_B_C class defines a recipe for TestVarA
  *
  *  \details This instantiation of RecipeBase produces TestVarA

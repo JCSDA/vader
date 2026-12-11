@@ -220,3 +220,13 @@ plan variable tests:
   plan for TLAD: false
   expected planned products: [TestVarA]
   expected recipe plan: [Test_VarA_from_B]
+# A recipe that lists its own product as an ingredient must be rejected, even when an earlier
+# ingredient is available. Test_VarA_from_B_A lists TestVarB (available) before TestVarA, so the
+# planner must fall back to the second recipe for TestVarA.
+- cookbook:
+    TestVarA: [Test_VarA_from_B_A, Test_VarA_from_B]
+  ingredients: [TestVarB]
+  products: [TestVarA]
+  plan for TLAD: false
+  expected planned products: [TestVarA]
+  expected recipe plan: [Test_VarA_from_B]
