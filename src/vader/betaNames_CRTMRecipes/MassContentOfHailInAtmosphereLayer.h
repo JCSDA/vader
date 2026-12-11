@@ -30,8 +30,8 @@ class MassContentOfHailInAtmosphereLayer_AParameters : public RecipeParametersBa
   oops::Parameter<double> minimum{
      "minimum mass content",
      "Floor on the NL product (kg m-2), e.g. to keep it positive for CRTM. Not applied "
-     "in the TL/AD. The default, -infinity, means no floor.",
-     -std::numeric_limits<double>::infinity(),
+     "in the TL/AD. The default, the lowest double, means no floor.",
+     std::numeric_limits<double>::lowest(),
      this};
 };
 
