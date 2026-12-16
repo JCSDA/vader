@@ -1,0 +1,22 @@
+# Same as vader_AirTemperature_A.yaml, but the trajectory also contains fields that no recipe in the
+# cookbook needs as trajectory variables. Vader::changeVarTraj should save only the fields the
+# cookbook might need, and the TL/AD should be unaffected.
+vader: {}
+trajectory grid:
+  type : regular_gaussian
+  N : 12
+trajectory filename: testdata/gauss_state_F12.nc
+trajectory variables:
+  - air_potential_temperature
+  - dimensionless_exner_function
+  - eastward_wind
+  - northward_wind
+  - geopotential
+ingredients:
+  - air_potential_temperature
+  - dimensionless_exner_function
+products: [air_temperature]
+adjoint test tolerance: 1.e-12
+expected saved trajectory variables:
+  - air_potential_temperature
+  - dimensionless_exner_function

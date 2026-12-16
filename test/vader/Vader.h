@@ -55,6 +55,9 @@ class VaderTestParameters : public oops::Parameters {
         "target variables", this};
   oops::RequiredParameter<double> tolerance{"adjoint test tolerance",
         "adjoint test tolerance", this};
+  oops::OptionalParameter<std::vector<std::string>> expectedSavedTrajectoryVars{
+        "expected saved trajectory variables",
+        "if present, the trajectory variables Vader is expected to save in changeVarTraj", this};
   oops::OptionalParameter<eckit::LocalConfiguration> modelData{
         "model data", "model data to use for the test", this};
   oops::OptionalParameter<eckit::LocalConfiguration> cookbook{
@@ -114,6 +117,15 @@ void testVaderAdjoint() {
 
   // oops::Variables incrementVars(traj.field_names());
   vader.changeVarTraj(traj, vars);
+  if (params.expectedSavedTrajectoryVars.value() != boost::none) {
+    const oops::Variables expected(*params.expectedSavedTrajectoryVars.value());
+    const oops::Variables saved = vader.getTrajectoryVariables();
+    oops::Log::info() << "Expected saved trajectory variables: " << expected << std::endl;
+    EXPECT(saved.size() == expected.size());
+    for (const auto & var : expected) {
+      EXPECT(saved.has(var.name()));
+    }
+  }
 
   // Testing whether (dx, K^T dy) == (K dx, dy)
   // Allocating dxin to contain randomized dx (for the ingredient variables)

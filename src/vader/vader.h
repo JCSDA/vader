@@ -14,6 +14,7 @@
 #include <vector>
 
 #include "atlas/field/FieldSet.h"
+#include "atlas/functionspace/FunctionSpace.h"
 #include "oops/base/Variable.h"
 #include "oops/base/Variables.h"
 #include "oops/util/Printable.h"
@@ -68,6 +69,10 @@ class Vader  : public util::Printable {
 
     std::vector<std::string> getPlanNames() const;
     std::vector<std::string> getPlanNames(vaderPlanType plan) const;
+    /// Names of the trajectory fields currently saved by Vader (primarily useful for testing)
+    oops::Variables getTrajectoryVariables() const {
+        return oops::Variables(trajectory_.field_names());
+    }
     bool needsTLADInit() const {return !recipeExecutionPlanBuilt_;}
     oops::Variables initTLAD(oops::Variables &) const;
     oops::Variables initTLAD(oops::Variables &, vaderPlanType &) const;
@@ -91,6 +96,13 @@ class Vader  : public util::Printable {
     mutable vaderPlanType recipeExecutionPlan_;  // mutable due to being set in const changeVarTL/AD
     mutable oops::Variables toVariables_;  // mutable due to being set in const changeVarTL/AD
     mutable atlas::FieldSet trajectory_;  // mutable due to being set in const changeVarTL/AD
+    // Trajectory variables that any TL/AD recipe in the cookbook might need, either directly or
+    // as ingredients for non-linear recipes that produce them. Only these fields are copied into
+    // trajectory_ by changeVarTraj. Computed once at construction.
+    oops::Variables cookbookTrajectoryVars_;
+    // Function space and levels of every field passed to changeVarTraj (including those not
+    // copied into trajectory_), used as templates for allocating ingredient fields in changeVarAD.
+    std::map<std::string, std::pair<atlas::FunctionSpace, int>> trajectoryFieldShapes_;
     bool changeVarTrajCalled_ = false;
     mutable bool recipeExecutionPlanBuilt_ = false;  // mutable due to being set in changeVarTL/AD
     const eckit::LocalConfiguration configVariables_;
@@ -100,6 +112,7 @@ class Vader  : public util::Printable {
     void createCookbook(const cookbookConfigType &,
                         const std::vector<RecipeParametersWrapper> & allRecpParamWraps =
                               std::vector<RecipeParametersWrapper>());
+    void setCookbookTrajectoryVars();
 
     bool planVariable(oops::Variables &,
                       oops::Variables &,

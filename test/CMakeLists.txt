@@ -189,6 +189,7 @@ testinput/vader_AirPressure_B.yaml
 testinput/vader_AirPressureAtInterface_D.yaml
 testinput/vader_AirPressureThickness_A.yaml
 testinput/vader_AirTemperature_A.yaml
+testinput/vader_AirTemperature_A_extra_traj.yaml
 testinput/vader_AirTemperature_B.yaml
 testinput/vader_AirVirtualTemperature_A.yaml
 testinput/vader_CloudIceMixingRatioWrtDryAir_A.yaml
@@ -1273,6 +1274,11 @@ ecbuild_add_test( TARGET  vader_vader_AirPressureThickness_A
 ecbuild_add_test( TARGET  vader_vader_AirTemperature_A
                   COMMAND ${CMAKE_BINARY_DIR}/bin/test_vader.x
                   ARGS    "testinput/vader_AirTemperature_A.yaml"
+                  LIBS    vader )
+
+ecbuild_add_test( TARGET  vader_vader_AirTemperature_A_extra_traj
+                  COMMAND ${CMAKE_BINARY_DIR}/bin/test_vader.x
+                  ARGS    "testinput/vader_AirTemperature_A_extra_traj.yaml"
                   LIBS    vader )
 
 ecbuild_add_test( TARGET  vader_vader_AirTemperature_B

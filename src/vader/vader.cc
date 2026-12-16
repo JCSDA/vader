@@ -90,7 +90,59 @@ Vader::Vader(const VaderParameters & parameters, const eckit::Configuration & co
     } else {
         createCookbook(cookbookDefinition, *parameters.recipeParams.value());
     }
+    setCookbookTrajectoryVars();
     oops::Log::trace() << "leaving Vader::Vader(parameters, constructConfig) " << std::endl;
+}
+// ------------------------------------------------------------------------------------------------
+/*! \brief Set Cookbook Trajectory Variables
+*
+* \details **setCookbookTrajectoryVars** determines which trajectory fields could possibly be
+* needed by a TL/AD recipe plan built from this cookbook, so that changeVarTraj only needs to save
+* those fields rather than the entire trajectory FieldSet.
+*
+* The set starts with the trajectoryVars() of every TL/AD recipe in the cookbook. Because
+* trajectory variables can themselves be produced from other trajectory fields by non-linear
+* recipes (see the trajectory plan built in initTLAD), the ingredients of every non-linear recipe
+* that produces a variable in the set are then added, repeating until no new variables are added.
+* This covers every chain of non-linear recipes the trajectory planner could choose.
+*
+* Possible refinement if this set is still too large in practice: seed only from the TL/AD
+* recipes reachable backward (through TL/AD recipe ingredients) from the neededVars passed to
+* changeVarTraj. That would produce a subset of this set, but must be computed per call.
+*/
+void Vader::setCookbookTrajectoryVars() {
+    oops::Log::trace() << "entering Vader::setCookbookTrajectoryVars" << std::endl;
+    cookbookTrajectoryVars_ = oops::Variables();
+    for (const auto & cookbookEntry : cookbook_) {
+        for (const auto & recipe : cookbookEntry.second) {
+            if (recipe->hasTLAD()) {
+                for (const auto & trajVar : recipe->trajectoryVars()) {
+                    if (!cookbookTrajectoryVars_.has(trajVar.name())) {
+                        cookbookTrajectoryVars_.push_back(trajVar);
+                    }
+                }
+            }
+        }
+    }
+    bool varsAdded = true;
+    while (varsAdded) {
+        varsAdded = false;
+        for (const auto & cookbookEntry : cookbook_) {
+            if (!cookbookTrajectoryVars_.has(cookbookEntry.first.name())) continue;
+            for (const auto & recipe : cookbookEntry.second) {
+                if (!recipe->hasNL()) continue;
+                for (const auto & ingredient : recipe->ingredients()) {
+                    if (!cookbookTrajectoryVars_.has(ingredient.name())) {
+                        cookbookTrajectoryVars_.push_back(ingredient);
+                        varsAdded = true;
+                    }
+                }
+            }
+        }
+    }
+    oops::Log::debug() << "Trajectory variables that may be needed by the Vader cookbook: "
+        << cookbookTrajectoryVars_ << std::endl;
+    oops::Log::trace() << "leaving Vader::setCookbookTrajectoryVars" << std::endl;
 }
 // ------------------------------------------------------------------------------------------------
 std::vector<std::string> Vader::getPlanNames() const {
@@ -189,6 +241,9 @@ oops::Variables Vader::changeVar(atlas::FieldSet & afieldset,
 * variables that are required by the recipes in the recipeExecutionPlan_, and the neededVars passed
 * are used as the "to" variables when creating the recipeExecutionPlan_ if changeVarAD is called
 * before changeVarTL.
+* To save memory, only the fields that may be needed by a TL/AD plan (cookbookTrajectoryVars_,
+* computed at construction) are copied. The function space and levels of all the fields passed
+* are remembered so that changeVarAD can still allocate ingredient fields with matching shapes.
 *
 * \param[in] trajFieldset This contains trajectory and/or background/first guess fields.
 * \param[in] neededVars Increment (dy) variables that will be produced by changeVarTL
@@ -204,7 +259,19 @@ void Vader::changeVarTraj(atlas::FieldSet const & trajFieldset,
     recipeExecutionPlanBuilt_ = false;
     recipeExecutionPlan_.clear();
     toVariables_ = neededVars;
-    trajectory_ = util::copyFieldSet(trajFieldset);
+    trajectoryFieldShapes_.clear();
+    atlas::FieldSet trajSubset;
+    for (const auto & field : trajFieldset) {
+        trajectoryFieldShapes_[field.name()] = {field.functionspace(), field.levels()};
+        if (cookbookTrajectoryVars_.has(field.name())) {
+            trajSubset.add(field);
+        }
+    }
+    trajectory_ = util::copyFieldSet(trajSubset);
+    oops::Log::info() << "Vader::changeVarTraj saved " << trajectory_.size() << " of "
+        << trajFieldset.size() << " trajectory fields: "
+        << oops::Variables(trajectory_.field_names())
+        << std::endl;
     changeVarTrajCalled_ = true;
     oops::Log::trace() << "leaving Vader::changeVarTraj " << std::endl;
 }
@@ -758,8 +825,16 @@ void Vader::executePlanAD(atlas::FieldSet & afieldset,
         ASSERT(afieldset.has(varPlanIt->first.name()));
         // Check if ingredients need to be allocated
         for (const auto & ingredient :  varPlanIt->second->ingredients()) {
-            // add ingredient field to the fieldset and zero out if needed
-            checkOrAddField(afieldset, ingredient.name(), trajectory_, true);
+            // add ingredient field to the fieldset and zero out if needed, using the shape
+            // remembered from changeVarTraj (trajectory_ only holds a subset of those fields)
+            const auto shape = trajectoryFieldShapes_.find(ingredient.name());
+            if (shape != trajectoryFieldShapes_.end()) {
+                const auto & [functionSpace, levels] = shape->second;
+                checkOrAddField(afieldset, ingredient.name(), functionSpace, levels, true);
+            } else {
+                // Not passed to changeVarTraj: the caller must already have put it in afieldset.
+                checkOrAddField(afieldset, ingredient.name(), trajectory_, true);
+            }
         }
         varPlanIt->second->executeAD(afieldset, trajectory_);
     }
