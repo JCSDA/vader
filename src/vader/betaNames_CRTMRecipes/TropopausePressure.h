@@ -32,9 +32,12 @@ class TropopausePressure_A_Parameters : public RecipeParametersBase {
 
 /*! \brief TropopausePressure_A computes tropopause pressure
  *
- *  \details Formula: Finds tropopause based on vertical gradient of potential temperature.
- *           Uses delta-Theta/delta-Z threshold (10/1500 K/m) to identify tropopause.
- *           Checks over at least 35 hPa pressure difference and ensures result is above 700 hPa.
+ *  \details Follows Greg Thompson's tropprs_th in fv3-jedi and mpas-jedi, for either level
+ *           order. Walking down from 150 hPa, the tropopause is the midpoint of the first window
+ *           with dtheta/dz below 10 K / 1500 m. A window widens downward to span 35 hPa, but
+ *           stops at 700 hPa. If no window passes, the result is the second level below 50 hPa.
+ *           tropprs_th takes the lowest window instead. Reads "kappa", "reference_pressure" and
+ *           "levels_are_top_down" from model data.
  */
 class TropopausePressure_A : public RecipeBase {
  public:

@@ -7,9 +7,9 @@
 
 #include <algorithm>
 #include <cmath>
-#include <iostream>
 #include <vector>
 
+#include "eckit/exception/Exceptions.h"
 #include "oops/util/for_each.h"
 #include "oops/util/Logger.h"
 #include "vader/betaNames_CRTMRecipes/TropopausePressure.h"
@@ -83,7 +83,9 @@ void TropopausePressure_A::executeNL(atlas::FieldSet & afieldset) {
 
   // Algorithm expects p2[0] = surface (highest pressure), p2[nlevels-1] = top.
   const bool topDown = configVariables_.getBool("levels_are_top_down");
+  ASSERT(nlevels >= 3);
 
+  // Indices are the Fortran's minus one, so "not found" is -1.
   util::for_each_column(
       [&](const auto p_col,
           const auto t_col,
@@ -97,19 +99,19 @@ void TropopausePressure_A::executeNL(atlas::FieldSet & afieldset) {
             z2[k] = z_col(src);
           }
 
-          int k_p50 = 0;
-          int k_p150 = 0;
-
+          // Highest levels with pressure above 50 and 150 hPa
+          int k_p50 = -1;
+          int k_p150 = -1;
           for (int k = nlevels - 1; k >= 0; --k) {
             theta[k] = t2[k] * std::pow(p0 / p2[k], kappa);
-            if (p2[k] > P_50_HPA && k_p50 == 0) k_p50 = k;
-            if (p2[k] > P_150_HPA && k_p150 == 0) k_p150 = k;
+            if (p2[k] > P_50_HPA && k_p50 < 0) k_p50 = k;
+            if (p2[k] > P_150_HPA && k_p150 < 0) k_p150 = k;
           }
+          k_p150 = std::min(k_p150, k_p50 - 3);
 
-          k_p150 = std::max(2, std::min(k_p150, k_p50 - 3));
-
+          // If no window passes, the tropopause is the second level below 50 hPa.
           int k_tropo = k_p50 - 1;
-          for (int k = std::max(0, k_p150 - 2); k >= 0; --k) {
+          for (int k = k_p150 - 2; k >= 0; --k) {
             int k1 = k;
             int k2 = k1 + 2;
 
@@ -127,7 +129,7 @@ void TropopausePressure_A::executeNL(atlas::FieldSet & afieldset) {
             }
           }
 
-          k_tropo = std::max(3, std::min(k_tropo, k_p50 - 1));
+          k_tropo = std::max(2, std::min(k_tropo, k_p50 - 1));
           tprs_col(0) = p2[k_tropo];
       },
       afieldset.field("air_pressure"),

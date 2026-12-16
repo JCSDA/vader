@@ -178,6 +178,10 @@ testinput/recipe_inline_OzoneMassMixingRatio_A.yaml
 testinput/recipe_inline_RatioOfWind10mToSurfaceAdjacent_A_calm.yaml
 testinput/recipe_inline_RatioOfWind10mToSurfaceAdjacent_A_calmlowest.yaml
 testinput/recipe_inline_RatioOfWind10mToSurfaceAdjacent_A_topdown.yaml
+testinput/recipe_inline_TropopausePressure_A.yaml
+testinput/recipe_inline_TropopausePressure_A_bottomonly.yaml
+testinput/recipe_inline_TropopausePressure_A_nowindow.yaml
+testinput/recipe_inline_TropopausePressure_A_topdown.yaml
 
 testinput/vader_AirPressure_A.yaml
 testinput/vader_AirPressure_A_bottomup.yaml
@@ -1217,6 +1221,26 @@ ecbuild_add_test( TARGET  vader_recipe_inline_RatioOfWind10mToSurfaceAdjacent_A_
 ecbuild_add_test( TARGET  vader_recipe_inline_RatioOfWind10mToSurfaceAdjacent_A_topdown
                   COMMAND ${CMAKE_BINARY_DIR}/bin/test_recipe_inline.x
                   ARGS    "testinput/recipe_inline_RatioOfWind10mToSurfaceAdjacent_A_topdown.yaml"
+                  LIBS    vader )
+
+ecbuild_add_test( TARGET  vader_recipe_inline_TropopausePressure_A
+                  COMMAND ${CMAKE_BINARY_DIR}/bin/test_recipe_inline.x
+                  ARGS    "testinput/recipe_inline_TropopausePressure_A.yaml"
+                  LIBS    vader )
+
+ecbuild_add_test( TARGET  vader_recipe_inline_TropopausePressure_A_bottomonly
+                  COMMAND ${CMAKE_BINARY_DIR}/bin/test_recipe_inline.x
+                  ARGS    "testinput/recipe_inline_TropopausePressure_A_bottomonly.yaml"
+                  LIBS    vader )
+
+ecbuild_add_test( TARGET  vader_recipe_inline_TropopausePressure_A_nowindow
+                  COMMAND ${CMAKE_BINARY_DIR}/bin/test_recipe_inline.x
+                  ARGS    "testinput/recipe_inline_TropopausePressure_A_nowindow.yaml"
+                  LIBS    vader )
+
+ecbuild_add_test( TARGET  vader_recipe_inline_TropopausePressure_A_topdown
+                  COMMAND ${CMAKE_BINARY_DIR}/bin/test_recipe_inline.x
+                  ARGS    "testinput/recipe_inline_TropopausePressure_A_topdown.yaml"
                   LIBS    vader )
 
 
