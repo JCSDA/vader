@@ -24,8 +24,6 @@ const oops::Variables SeaWaterPotentialTemperature_A::Ingredients{std::vector<st
                                                                 // CF standard name would be
                                                                 // "sea_water_practical_salinity".
                                                                 "sea_water_salinity",
-                                                                "latitude",
-                                                                "longitude",
                                                                 "sea_water_depth"}};
 
 // Register the maker
@@ -78,8 +76,8 @@ void SeaWaterPotentialTemperature_A::executeNL(atlas::FieldSet & afieldset)
     atlas::Field potential_temperature = afieldset.field("sea_water_potential_temperature");
     // CF standard name would be "sea_water_practical_salinity".
     atlas::Field salinity = afieldset.field("sea_water_salinity");
-    atlas::Field latitude = afieldset.field("latitude");
-    atlas::Field longitude = afieldset.field("longitude");
+    // Coordinates come from the functionspace: lonlat(:, 0) = lon, lonlat(:, 1) = lat.
+    atlas::Field lonlat = afieldset.field("sea_water_salinity").functionspace().lonlat();
     atlas::Field depth = afieldset.field("sea_water_depth");
     atlas::Field insitu_temperature = afieldset.field("sea_water_temperature");
 
@@ -90,17 +88,16 @@ void SeaWaterPotentialTemperature_A::executeNL(atlas::FieldSet & afieldset)
         [&](
             const auto salinity_col,
             const auto depth_col,
-            const auto latitude_col,
-            const auto longitude_col,
+            const auto lonlat_col,
             const auto insitu_temperature_col,
             auto potential_temperature_col) {
             for (int level = 0; level < nlevels; ++level) {
                 // Obtain pressure from depth
-                double pressure = gsw_p_from_z_f90(-depth_col(level), latitude_col(0));
+                double pressure = gsw_p_from_z_f90(-depth_col(level), lonlat_col(1));
 
                 // Convert practical salinity to absolute salinity
                 double absolute_salinity = gsw_sa_from_sp_f90(salinity_col(level), pressure,
-                                            longitude_col(0), latitude_col(0));
+                                            lonlat_col(0), lonlat_col(1));
 
                 // Calculate Sea Water Potential Temperature
                 potential_temperature_col(level) = gsw_pt_from_t_f90(absolute_salinity,
@@ -109,8 +106,7 @@ void SeaWaterPotentialTemperature_A::executeNL(atlas::FieldSet & afieldset)
         },
         salinity,
         depth,
-        latitude,
-        longitude,
+        lonlat,
         insitu_temperature,
         potential_temperature);
 

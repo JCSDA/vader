@@ -33,8 +33,6 @@ const oops::Variables SeaWaterTemperature_B::TrajectoryVars{
                                                             // CF standard name would be
                                                             // "sea_water_practical_salinity".
                                                             "sea_water_salinity",
-                                                            "latitude",
-                                                            "longitude",
                                                             "sea_water_depth",
                                                             "sea_area_fraction",
                                                             "sea_water_temperature"}};
@@ -92,8 +90,8 @@ void SeaWaterTemperature_B::computeJac(const atlas::FieldSet & afieldset)
     // CF standard name would be "sea_water_practical_salinity".
     atlas::Field salinity = afieldset.field("sea_water_salinity");
     atlas::Field depth = afieldset.field("sea_water_depth");
-    atlas::Field latitude = afieldset.field("latitude");
-    atlas::Field longitude = afieldset.field("longitude");
+    // Coordinates come from the functionspace: lonlat(:, 0) = lon, lonlat(:, 1) = lat.
+    atlas::Field lonlat = afieldset.field("sea_water_salinity").functionspace().lonlat();
     atlas::Field insitu_temperature = afieldset.field("sea_water_temperature");
     atlas::Field sea_area_fraction = afieldset.field("sea_area_fraction");
 
@@ -120,8 +118,7 @@ void SeaWaterTemperature_B::computeJac(const atlas::FieldSet & afieldset)
         [&](const auto potential_temperature_col,
             const auto salinity_col,
             const auto depth_col,
-            const auto latitude_col,
-            const auto longitude_col,
+            const auto lonlat_col,
             const auto sea_area_fraction_col,
             auto insitu_temperature_col,
             auto jacS_col,
@@ -141,12 +138,12 @@ void SeaWaterTemperature_B::computeJac(const atlas::FieldSet & afieldset)
               }
 
               // Obtain pressure from depth
-              double pressure = gsw_p_from_z_f90(-depth_col(level), latitude_col(0));
+              double pressure = gsw_p_from_z_f90(-depth_col(level), lonlat_col(1));
 
               // Base state
               double salinity0 = salinity_col(level);
               double absolute_salinity0 = gsw_sa_from_sp_f90(salinity0, pressure,
-                                         longitude_col(0), latitude_col(0));
+                                         lonlat_col(0), lonlat_col(1));
               double conservative_temperature0 = gsw_ct_from_pt_f90(absolute_salinity0,
                                          potential_temperature_col(level));
               double insitu_temperature0 = gsw_t_from_ct_f90(absolute_salinity0,
@@ -155,7 +152,7 @@ void SeaWaterTemperature_B::computeJac(const atlas::FieldSet & afieldset)
               // Temperature derivative: perturb potential temperature and keep the
               // salinity state unchanged.
               double absolute_salinity_t = gsw_sa_from_sp_f90(salinity0, pressure,
-                                         longitude_col(0), latitude_col(0));
+                                         lonlat_col(0), lonlat_col(1));
               double conservative_temperature_t = gsw_ct_from_pt_f90(absolute_salinity_t,
                                          potential_temperature_col(level) + t_p);
               double insitu_temp_dt = gsw_t_from_ct_f90(absolute_salinity_t,
@@ -167,7 +164,7 @@ void SeaWaterTemperature_B::computeJac(const atlas::FieldSet & afieldset)
               // temperature.
               double salinity_s = salinity0 + s_p;
               double absolute_salinity_s = gsw_sa_from_sp_f90(salinity_s, pressure,
-                                         longitude_col(0), latitude_col(0));
+                                         lonlat_col(0), lonlat_col(1));
               double conservative_temperature_s = gsw_ct_from_pt_f90(absolute_salinity_s,
                                          potential_temperature_col(level));
               double insitu_temp_ds = gsw_t_from_ct_f90(absolute_salinity_s,
@@ -181,8 +178,7 @@ void SeaWaterTemperature_B::computeJac(const atlas::FieldSet & afieldset)
         potential_temperature,
         salinity,
         depth,
-        latitude,
-        longitude,
+        lonlat,
         sea_area_fraction,
         insitu_temperature,
         *jacS_,

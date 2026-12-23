@@ -33,8 +33,8 @@ class SeaWaterPotentialTemperature_AParameters : public RecipeParametersBase {
  *         temperature
  *
  *  \details This instantiation of RecipeBase produces sea water potential temperature
- *           using insitu water temperature, salinity, longitude, lattitude, and
- *           sea water depth information.
+ *           using insitu water temperature, salinity and sea water depth information.
+ *           Longitude and latitude are read from the functionspace of the ingredient fields.
  */
 class SeaWaterPotentialTemperature_A : public RecipeBase {
  public:

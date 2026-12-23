@@ -33,8 +33,8 @@ class SeaWaterTemperature_AParameters : public RecipeParametersBase {
 /*! \brief SeaWaterTemperature_A class defines a non-linear recipe for insitu water temperature
  *
  *  \details This instantiation of RecipeBase produces insitu water temperature using
- *           sea water potential temperature, salinity, longitude, lattitude, and
- *           sea_water_depth information.
+ *           sea water potential temperature, salinity and sea_water_depth information.
+ *           Longitude and latitude are read from the functionspace of the ingredient fields.
  */
 class SeaWaterTemperature_A : public RecipeBase {
  public:
@@ -72,9 +72,10 @@ class SeaWaterTemperature_BParameters : public RecipeParametersBase {
  *         to be able to specify different ingredients for NL and TL/AD.
  *
  *  \details This instantiation of RecipeBase in its TL operator updates insitu water temperature
- *           increment using sea water potential temperature, salinity, longitude, lattitude,
- *           sea water depth, sea area fraction and sea water temperature in the trajectory,
- *           and sea water potential temperature and salinity in the increment.
+ *           increment using sea water potential temperature, salinity, sea water depth,
+ *           sea area fraction and sea water temperature in the trajectory, and sea water
+ *           potential temperature and salinity in the increment. Longitude and latitude are
+ *           read from the functionspace of the trajectory fields.
  */
 class SeaWaterTemperature_B : public RecipeBase {
  public:
